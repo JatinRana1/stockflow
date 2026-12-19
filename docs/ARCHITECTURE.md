@@ -1,0 +1,49 @@
+# StockFlow architecture
+
+## Installation audit
+
+Sail runs PHP 8.6.0 and MySQL 8.4.13. Sail Composer reported these installed direct dependencies.
+
+| Group | Packages and versions |
+| --- | --- |
+| Runtime | laravel/framework 13.47.0, laravel/tinker 3.2.0 |
+| Development | laravel/boost 2.11.1, laravel/pail 1.3.0, laravel/pao 1.1.6, laravel/pint 1.33.0, laravel/sail 1.72.0 |
+| Tests | phpunit/phpunit 12.5.50, fakerphp/faker 1.24.1, mockery/mockery 1.6.15, nunomaduro/collision 8.9.6 |
+
+Day 1 uses Blade, Tailwind CSS and @tailwindcss/vite 4.3.5, Vite 8.4.4, laravel-vite-plugin 3.2.1, Alpine.js 3.17.6, Lucide 1.94.0 and @fontsource-variable/inter 5.3.2. The npm lockfile also resolves concurrently 10.1.0 and optional @laravel/multiplex 0.4.5. See [design guidelines](DESIGN.md). Keep PHPUnit and Sail. Livewire and Pest are outside the MVP. Add Chart.js with dashboard analytics and Laravel Sanctum with the API.
+
+## Day 1 access
+
+The web guard uses Laravel sessions, CSRF protection, Eloquent credentials and the hashed password cast. Login limits failures per normalized email and IP, regenerates the session and respects intended destinations. Logout invalidates the session and rotates the CSRF token. Password recovery uses the Laravel broker, active accounts only and APP_URL for trusted reset links. Configure a real mailer and HTTPS before deployment.
+
+Only active accounts with recognized roles can access the dashboard. UserPolicy restricts account creation and status changes to Admin. Admins cannot deactivate themselves. Status changes lock both users in ID order and recheck the actor to prevent concurrent lockout. Roles are assigned at creation. Public registration is unavailable.
+
+Local seeding creates admin@example.test and staff@example.test only when absent, with random passwords. Use Forgot password to regain access. The local log mailer writes reset links to storage/logs/laravel.log. Treat these as secrets.
+
+## Approved request flow
+
+Keep a single Laravel application and MySQL database. A synchronous posting gives the user a definitive receipt or failure and keeps all inventory writes in one commit.
+
+1. Named web routes use session authentication and an active-account check. Controllers authorize through policies matching [the access matrix](REQUIREMENTS.md). Form Requests validate nested fields and allowlist input.
+2. Resource controllers use Eloquent relationships for catalog and contact management. Blade components render prepared data. Share filtered queries between reports and exports. Eager load related records, including archived references for history.
+3. Separate purchase and sale endpoints select the operation server-side. Both call one injected InventoryService. Keep all balance writes here, including demo receipts. Avoid observer-driven stock updates.
+4. In the API module, protect GET /api/v1/products, /api/v1/products/{product} and /api/v1/movements with Laravel Sanctum and active-account checks. Return paginated Laravel API Resources for collections. Apply the same policies and explicit field lists. Return JSON 401 for guests, 403 for denied actions, 404 for missing records and 422 for invalid filters.
+
+## Posting contract
+
+1. Authorize the operation. Accept a per-form UUID, party and 1–100 distinct product IDs with integer quantities of 1–1,000,000 each. Accept positive purchase costs with at most two decimal places from Admin. Use displayed sale prices only to detect stale quotes. Reject client totals, actors and balances.
+2. Hash the operation, party and normalized lines sorted by product ID, including costs or quoted prices. Look up the actor and key before checking mutable data. Replay an identical authorized submission by returning its receipt. Reject a different payload under the same key as a conflict.
+3. Within a database transaction, lock the selected party if present, then lock products individually in ascending primary key order with lockForUpdate. Repeat the key lookup using a current read after waiting. Recheck existence, archive state, prices and balances under lock.
+4. Use current product prices for sales. Parse exact decimal strings into integer cents. Check each multiplication and cumulative sum against DECIMAL(16,2) capacity before computing. Reject stale quotes, insufficient stock or overflow on any line. Show refreshed prices or affected SKUs for review.
+5. Insert the header, update each locked balance and append its priced movement as defined in [the schema](DATABASE.md). Commit together. On any failure roll back everything. On a request-key unique collision, read the winner after rollback and apply the replay rules. Retry deadlocks at most twice. After exhaustion report a retryable error and retain the key.
+6. Render the receipt after commit. Keep external side effects outside retries. Generate a fresh key for the next intentional posting.
+
+## Security and failure controls
+
+| Risk | Control |
+| --- | --- |
+| Account takeover | Throttle login by email and IP, use generic failures, regenerate session on login, invalidate it and rotate CSRF token on logout. Require HTTPS and secure HTTP-only session cookies in production. |
+| Escalation or lockout | Provision the first Admin privately with credentials supplied at setup. Restrict role writes to Admin. Serialize account changes and protect the last active Admin. Check permissions on each request, including direct record URLs. |
+| Tampering or disclosure | Use CSRF protection on writes, bound queries, allowed sort columns and escaped Blade output. Omit purchase amounts from Staff views, API fields and related objects. Disable production debug output and keep credentials and contact data out of logs. |
+| Export abuse | Authorize and throttle downloads, bound date ranges, stream properly quoted CSV and neutralize spreadsheet formula prefixes including those after whitespace or control characters. |
+| Overselling or partial receipts | Test simultaneous requests on separate MySQL connections, forced rollback after the first line and duplicate-key races. Log operation, actor and request key for investigation. |
