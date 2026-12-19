@@ -20,6 +20,10 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
+        $this->call(CategorySeeder::class);
+        $this->call(ProductSeeder::class);
+        $this->call(SupplierSeeder::class);
+        $this->call(CustomerSeeder::class);
         foreach (['admin', 'staff'] as $role) {
             $email = $role.'@example.test';
             if (User::where('email', $email)->exists()) {
