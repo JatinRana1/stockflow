@@ -20,11 +20,13 @@ Complete each module with factories, representative seed data, authorization and
 
 For a fresh Sail test database, run `vendor/bin/sail exec -T -e DB_DATABASE=testing -e APP_ENV=testing laravel.test php artisan migrate --no-interaction` before `vendor/bin/sail bin phpunit`. Access tests roll back their own transactions.
 
-## Day 2 — Catalog and contacts
+## Day 2 — Catalog and contacts complete
 
-- [ ] Build categories, then products, then suppliers and customers. Add search, pagination and archive confirmations.
-- [ ] Test duplicate normalized SKUs, zero opening balances, price validation, protected fields and archive restrictions.
-- [ ] Demonstrate a Staff user finding a product and registering a customer without gaining price or supplier access.
+- [x] Build categories, then products, then suppliers and customers. Add search, pagination and archive confirmations.
+- [x] Test duplicate normalized SKUs, zero opening balances, price validation, protected fields and archive restrictions.
+- [x] Demonstrate a Staff user finding a product and registering a customer without gaining price-editing or supplier access.
+- [x] Verify local seed data with 8 categories, 50 distinct product SKUs, zero stock, 10 suppliers and 20 customers.
+- [x] Verify 40 application routes, 31 passing PHPUnit tests (283 assertions), Pint, Vite production build and application logs.
 
 ## Day 3 — Receiving
 

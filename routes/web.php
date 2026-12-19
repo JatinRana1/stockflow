@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\EnsureActive;
 use App\Models\User;
@@ -18,6 +22,10 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware(['auth', EnsureActive::class, 'auth.session'])->group(function (): void {
+    Route::resource('categories', CategoryController::class)->withTrashed(['show']);
+    Route::resource('products', ProductController::class)->withTrashed(['show']);
+    Route::resource('suppliers', SupplierController::class)->withTrashed(['show']);
+    Route::resource('customers', CustomerController::class)->withTrashed(['show']);
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
     Route::middleware('can:create,'.User::class)->group(function (): void {

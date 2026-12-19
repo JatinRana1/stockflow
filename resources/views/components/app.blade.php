@@ -29,6 +29,12 @@
                     @endif
                     @foreach($items as $label => $icon)
                         @continue(in_array($label, ['Suppliers','Purchases','Reports']) && !auth()->user()->isAdmin())
+                        @if($group === 'Inventory' && Route::has(strtolower($label).'.index'))
+                            <a class="nav-link" href="{{ route(strtolower($label).'.index') }}" @if(request()->routeIs(strtolower($label).'.*')) aria-current="page" @endif>
+                                <i data-lucide="{{ $icon }}"></i>{{ $label }}
+                            </a>
+                            @continue
+                        @endif
                         <span aria-disabled="true" class="nav-link text-slate-500">
                             <i data-lucide="{{ $icon }}"></i>{{ $label }}
                             <span class="ml-auto text-[10px] font-medium uppercase">Soon</span>

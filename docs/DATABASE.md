@@ -1,6 +1,6 @@
 # StockFlow database design
 
-Approved MySQL 8.4 InnoDB design. Day 1 extended users with role and is_active, including a database check. All other framework tables remain unchanged. Inventory tables are planned for later days. Monetary columns store INR with two decimal places. Quantities are whole units.
+Approved MySQL 8.4 InnoDB design. Day 1 extended users with role and is_active, including a database check. All other framework tables remain unchanged. Day 2 adds the four master data tables. Posting and movement tables remain planned. Monetary columns store INR with two decimal places. Quantities are whole units.
 
 ## Notation
 
@@ -13,7 +13,7 @@ Every business table has an auto-increment BIGINT UNSIGNED primary key named id.
 | users (existing) | name VARCHAR(255), email VARCHAR(255), email_verified_at TIMESTAMP?, password VARCHAR(255), remember_token VARCHAR(100)?, created_at TIMESTAMP?, updated_at TIMESTAMP? | UNIQUE(email) |
 | users (Day 1) | role VARCHAR(16) DEFAULT 'staff', is_active BOOLEAN DEFAULT FALSE | CHECK role IN ('admin','staff'), CHECK is_active IN (0,1). Review and activate existing accounts explicitly. |
 | categories | name VARCHAR(120) | UNIQUE(name) |
-| products | category_id FK categories, sku VARCHAR(64), name VARCHAR(160), sale_price DECIMAL(12,2), stock INT UNSIGNED DEFAULT 0, reorder_point INT UNSIGNED DEFAULT 0 | UNIQUE(sku), INDEX(name), INDEX(category_id, archived_at), CHECK sale_price > 0 |
+| products | category_id FK categories, sku VARCHAR(64), name VARCHAR(160), description TEXT?, sale_price DECIMAL(12,2), stock INT UNSIGNED DEFAULT 0, reorder_point INT UNSIGNED DEFAULT 0 | UNIQUE(sku), INDEX(name), INDEX(category_id, archived_at), CHECK sale_price > 0 |
 | suppliers | name VARCHAR(160), email VARCHAR(255)?, phone VARCHAR(32)? | INDEX(name) |
 | customers | name VARCHAR(160), email VARCHAR(255)?, phone VARCHAR(32)? | INDEX(name) |
 
