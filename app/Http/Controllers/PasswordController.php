@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
@@ -28,9 +29,12 @@ class PasswordController extends Controller
         ]);
 
         $status = Password::reset($data + ['is_active' => true], function (User $user, string $password): void {
-            $user->password = $password;
-            $user->setRememberToken(Str::random(60));
-            $user->save();
+            DB::transaction(function () use ($user, $password): void {
+                $user->password = $password;
+                $user->setRememberToken(Str::random(60));
+                $user->save();
+                $user->tokens()->delete();
+            });
             event(new PasswordReset($user));
         });
 

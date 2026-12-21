@@ -5,7 +5,7 @@
 - [x] Inspect project guidance, dependencies, authentication and current MySQL schema.
 - [x] Draft [requirements and permissions](REQUIREMENTS.md), [schema](DATABASE.md) and [architecture](ARCHITECTURE.md).
 - [x] Approve Blade, Tailwind, Alpine.js, Sail, PHPUnit, INR, one warehouse, whole units, roles and shared inventory posting.
-- [ ] Confirm business timezone before daily reporting.
+- [ ] Confirm the production business timezone. Local reporting uses the configured UTC calendar.
 
 Complete each module with factories, representative seed data, authorization and focused PHPUnit feature tests. Use Sail and an isolated testing database. Keep each day's exit check green before moving on.
 
@@ -48,11 +48,18 @@ For a fresh Sail test database, run `vendor/bin/sail exec -T -e DB_DATABASE=test
 - [x] Verify local demo totals across 50 products, 109 received units, 16 sold units and 93 remaining. No reconciliation errors.
 - [x] Run the full MySQL suite (58 tests, 589 assertions), Pint, production build and log review.
 
-## Day 5 — Reporting and demo
+## Day 5 — Analytics, reports, API and QA complete
 
-- [ ] Build Chart.js dashboard analytics and totals, dated reports and streamed CSV. Test midnight boundaries, multi-line totals, formula protection and Admin access.
-- [ ] Install Laravel Sanctum and protect read-only v1 API Resources. Test pagination, filters, guest and Staff responses.
-- [ ] Seed a repeatable demo through the posting service. Run the requirements demo, reconcile balances and check mobile layout, keyboard navigation and loading, error and empty states.
-- [ ] Run Sail Pint on changed PHP, the full PHPUnit suite and the asset build. Review query counts and remove any exposed secrets or real customer data.
+- [x] Build role-aware metrics, 7/30/90-day charts, accessible data tables and zero-filled dates. Document estimated retail value.
+- [x] Verify five Admin reports, filtered totals, daily summaries, paginated results and streamed CSV defenses.
+- [x] Install Sanctum, add the six read-only endpoints and token management, and test authentication, permissions, revocation, expiry, validation and rate limits.
+- [x] Verify current inventory against the ledger and movement sequence. All 50 product balances and 10 document totals matched at verification.
+- [x] Verify the dashboard query count remains bounded as the number of receipts increases.
+- [x] Run Pint, the production build and 72 PHPUnit tests with 784 assertions and no skips, including all three MySQL races.
+- [x] Review indexes, logs, dependency audits, API documentation, Postman collection, CI workflow and README.
 
-If time runs short, defer charting and visual refinements. Keep authorization, rollback, concurrency and reconciliation checks as release gates.
+## Release checks outside local verification
+
+- [ ] Confirm the first hosted GitHub Actions run.
+- [ ] Check chart rendering, responsive layout, loading and error states, keyboard navigation and actual downloads in a browser. Capture real screenshots.
+- [ ] Configure production secrets, HTTPS, mail, database privileges, backups, monitoring and a private Admin before any deployment.

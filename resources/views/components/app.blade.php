@@ -17,7 +17,7 @@
                 @foreach([
                     'Inventory' => ['Products'=>'package','Categories'=>'tags','Suppliers'=>'truck','Customers'=>'users'],
                     'Operations' => ['Purchases'=>'shopping-cart','Sales'=>'receipt','Stock Movements'=>'arrow-left-right','Reports'=>'chart-column'],
-                    'Workspace' => ['Settings'=>'settings'],
+                    'Workspace' => ['Tokens'=>'settings'],
                 ] as $group => $items)
                     <h2 class="px-3 pt-6 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">{{ $group }}</h2>
                     @if($group === 'Workspace')
@@ -34,7 +34,7 @@
                         @endphp
                         @if(Route::has($resourceName.'.index'))
                             <a class="nav-link" href="{{ route($resourceName.'.index') }}" @if(request()->routeIs($resourceName.'.*')) aria-current="page" @endif>
-                                <i data-lucide="{{ $icon }}"></i>{{ $label }}
+                                <i data-lucide="{{ $icon }}"></i>{{ $label === 'Tokens' ? 'API tokens' : $label }}
                             </a>
                             @continue
                         @endif

@@ -19,6 +19,10 @@ Every business table has an auto-increment BIGINT UNSIGNED primary key named id.
 
 Categories, products, suppliers and customers also have created_at TIMESTAMP?, updated_at TIMESTAMP? and archived_at TIMESTAMP?. Normalize SKUs to trimmed uppercase ASCII before validation and storage. Reserve them across archives. Allow shared contact names. Block archival of categories with active products and products with stock. Serialize these checks against creation, reassignment and posting using the affected parent row locks.
 
+## Day 5 personal tokens
+
+Sanctum adds personal_access_tokens with a polymorphic owner index, name, unique hashed token, abilities, last use, indexed expiration and timestamps. The plaintext token is displayed once. Deactivation and password reset revoke all tokens associated with the user. Analytics and reports read existing master data and ledger tables.
+
 ## Posted documents
 
 Each inventory_transaction belongs to a user and optionally a supplier or customer. Each has one or more stock_movements. Each movement belongs to one transaction and one product. The movement is also the priced document line, so there is only one record of each quantity change.
