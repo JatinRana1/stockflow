@@ -63,7 +63,16 @@ class ProductController extends Controller
     {
         Gate::authorize('view', $product);
 
-        return view('records.show', ['resource' => 'products', 'record' => $product->load('category')]);
+        $product->load('category')->loadSum([
+            'movements as purchased' => fn ($query) => $query->where('quantity_delta', '>', 0),
+            'movements as sold' => fn ($query) => $query->where('quantity_delta', '<', 0),
+        ], 'quantity_delta');
+
+        return view('records.show', [
+            'resource' => 'products',
+            'record' => $product,
+            'recent' => $product->movements()->history()->limit(5)->get(),
+        ]);
     }
 
     public function edit(Product $product): View

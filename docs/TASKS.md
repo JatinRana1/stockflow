@@ -38,11 +38,15 @@ For a fresh Sail test database, run `vendor/bin/sail exec -T -e DB_DATABASE=test
 - [x] Run the local purchase seeder twice. Reconcile 3 receipts, 6 movements and 108 units with no mismatches.
 - [x] Pass 45 PHPUnit tests with 414 assertions, run Pint, build production assets and inspect logs.
 
-## Day 4 — Sales and history
+## Day 4 — Sales and history complete
 
-- [ ] Add customer and walk-in sales, price rechecks, stock checks and searchable history. Verify cost redaction.
-- [ ] Test stale quotes, exact depletion, overselling, changed payloads under the same key and multi-line rollback.
-- [ ] Race two buyers for the final unit on MySQL. Verify one sale, one deduction and zero remaining. Race identical submissions and verify one receipt.
+- [x] Add customer and walk-in sales, price rechecks, stock checks and searchable history. Verify cost redaction.
+- [x] Test stale quotes, exact depletion, overselling, changed payloads under the same key and multi-line rollback.
+- [x] Race two buyers for the final unit on MySQL. Verify one sale, one deduction and zero remaining. Race identical submissions and verify one receipt.
+- [x] Verify simultaneous purchase and sale, with the sale using the balance after receipt.
+- [x] Add product stock status, aggregate quantities, recent movements and a filtered history link.
+- [x] Verify local demo totals across 50 products, 109 received units, 16 sold units and 93 remaining. No reconciliation errors.
+- [x] Run the full MySQL suite (58 tests, 589 assertions), Pint, production build and log review.
 
 ## Day 5 — Reporting and demo
 

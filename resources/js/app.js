@@ -11,8 +11,9 @@ createIcons({ icons: {
     Receipt, ArrowLeftRight, ChartColumn, UserCog, Settings, PanelLeft, ChevronDown,
     IndianRupee, TriangleAlert, ChartLine, LogOut, X,
 }, attrs: { 'aria-hidden': 'true' } });
-Alpine.data('purchaseForm', (stock, previous) => ({
+Alpine.data('documentForm', (stock, previous, prices) => ({
     stock,
+    prices,
     busy: false,
     nextId: 0,
     rows: [],
@@ -30,9 +31,13 @@ Alpine.data('purchaseForm', (stock, previous) => ({
             cost: row?.unit_cost ?? '',
         });
     },
+    shortage(row) {
+        return this.prices && row.product && Number(row.quantity) > this.stock[row.product];
+    },
     amount(row) {
-        if (!/^\d{1,10}(?:\.\d{1,2})?$/.test(row.cost) || !/^\d{1,7}$/.test(row.quantity)) return null;
-        const [whole, fraction = ''] = String(row.cost).split('.');
+        const price = this.prices ? this.prices[row.product] : row.cost;
+        if (!/^\d{1,10}(?:\.\d{1,2})?$/.test(price) || !/^\d{1,7}$/.test(row.quantity)) return null;
+        const [whole, fraction = ''] = String(price).split('.');
         return BigInt(whole + fraction.padEnd(2, '0')) * BigInt(row.quantity);
     },
     get total() {
@@ -44,7 +49,10 @@ Alpine.data('purchaseForm', (stock, previous) => ({
         return '₹' + (paise / 100n).toLocaleString('en-IN') + '.' + String(paise % 100n).padStart(2, '0');
     },
     post(event) {
-        if (this.busy || this.total === null || !confirm('Post this purchase for ' + this.money(this.total) + '? Stock will increase immediately. Posted receipts cannot be changed.')) {
+        const type = this.prices ? 'sale' : 'purchase';
+        const change = this.prices ? 'decrease' : 'increase';
+        if (this.busy || this.total === null || this.rows.some(row => this.shortage(row)) ||
+            !confirm(`Post this ${type} for ${this.money(this.total)}? Stock will ${change} immediately. Posted receipts cannot be changed.`)) {
             event.preventDefault();
             return;
         }

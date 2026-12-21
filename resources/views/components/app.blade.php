@@ -29,8 +29,11 @@
                     @endif
                     @foreach($items as $label => $icon)
                         @continue(in_array($label, ['Suppliers','Purchases','Reports']) && !auth()->user()->isAdmin())
-                        @if(($group === 'Inventory' || $label === 'Purchases') && Route::has(strtolower($label).'.index'))
-                            <a class="nav-link" href="{{ route(strtolower($label).'.index') }}" @if(request()->routeIs(strtolower($label).'.*')) aria-current="page" @endif>
+                        @php
+                            $resourceName = Str::slug($label);
+                        @endphp
+                        @if(Route::has($resourceName.'.index'))
+                            <a class="nav-link" href="{{ route($resourceName.'.index') }}" @if(request()->routeIs($resourceName.'.*')) aria-current="page" @endif>
                                 <i data-lucide="{{ $icon }}"></i>{{ $label }}
                             </a>
                             @continue

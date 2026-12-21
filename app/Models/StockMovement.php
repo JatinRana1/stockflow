@@ -2,12 +2,28 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StockMovement extends Model
 {
     public $timestamps = false;
+
+    protected $hidden = ['unit_price'];
+
+    #[Scope]
+    protected function history(Builder $query): void
+    {
+        $query->select([
+            'id', 'inventory_transaction_id', 'product_id', 'product_name', 'sku',
+            'quantity_delta', 'balance_before', 'balance_after',
+        ])->with([
+            'inventoryTransaction:id,type,document_date,posted_at,user_id',
+            'inventoryTransaction.user:id,name',
+        ])->latest('id');
+    }
 
     protected static function booted(): void
     {
