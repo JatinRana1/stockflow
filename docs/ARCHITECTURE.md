@@ -32,17 +32,29 @@ Keep a single Laravel application and MySQL database. A synchronous posting give
 ## Posting contract
 
 1. Authorize the operation. Accept a per-form UUID, party and 1–100 distinct product IDs with integer quantities of 1–1,000,000 each. Accept non-negative purchase costs with at most two decimal places from Admin. Use displayed sale prices only to detect stale quotes. Reject client totals, actors and balances.
-2. Normalize IDs, whole quantities and two-decimal INR costs, then sort by product ID. Hash the operation, supplier, document date, notes and normalized lines. The server derives the reference from the committed header ID.
+2. Normalize IDs, whole quantities and two-decimal INR costs, then sort by product ID. Hash the operation, supplier or optional customer, document date, notes and normalized lines. The server derives the reference from the committed header ID.
 3. Within one MySQL transaction, lock the actor and recheck active Admin access. This serializes submissions per actor, including first use of a key. Look up the actor and UUID before checking mutable supplier or product data. An identical retry returns the existing receipt. A changed payload returns HTTP 409. The unique database constraint provides a second safeguard.
-4. Lock the active supplier, then each active product in ascending ID order with lockForUpdate. Parse cost strings into integer paise and check multiplication against the remaining DECIMAL(16,2) capacity before adding each amount. Validate stock headroom under lock.
-5. Persist the header and apply each stock increment with its priced movement, product snapshot and before/after balances. Roll back all writes on failure. Retry concurrency failures at most twice. After exhaustion retain the key and ask the user to retry.
+4. Lock the active supplier or selected customer, then each active product in ascending ID order with lockForUpdate. Parse cost strings into integer paise and check multiplication against the remaining DECIMAL(16,2) capacity before adding each amount. Use the locked product selling price for sales. Require a matching quoted price to detect stale forms. Check stock limits and availability under lock.
+5. Persist the header and apply each signed quantity change with its priced movement, product snapshot and before/after balances. Roll back all writes on failure. Retry concurrency failures at most twice. After exhaustion retain the key and ask the user to retry.
 6. Render the receipt after commit. Keep external side effects outside retries. Generate a fresh key for each new intentional posting.
 
-Purchase dates are calendar dates through the current application day. The separate UTC posting timestamp records when stock actually changed. Cost inputs are decimal strings. The Alpine preview uses integer paise and the server validates and recalculates independently.
+Purchase and sale dates are calendar dates through the current application day. The separate UTC posting timestamp records when stock actually changed. Cost inputs are decimal strings. The Alpine preview uses integer paise and the server validates and recalculates independently.
 
-## Local purchase fixtures
+## Day 4 history and sales
+
+Sales support a named customer or a walk-in. The shared transaction screens use separate purchase and sale permissions. Each detail route verifies the document type to prevent access through a different URL. Sales reduce stock and append a negative movement. The receipt preserves the selling price at posting.
+
+History orders movements by descending movement ID and filters by document date. It selects only display fields and eager loads the document and creator without prices, totals, notes or supplier data. Staff see purchase references as plain text. Product pages aggregate positive and negative quantities separately and show five recent movements.
+
+## Local fixtures
 
 After the Day 1 and Day 2 demo data exists, run `vendor/bin/sail artisan db:seed --class=PurchaseSeeder --no-interaction` to post three sample receipts through InventoryService. The seeder is local-only and uses stable UUIDs. Use the two input factories with `raw()` to build request arrays. Avoid direct model factory inserts for stock history.
+
+Run `vendor/bin/sail artisan db:seed --class=SaleSeeder --no-interaction` locally for three sample sales. This first replays PurchaseSeeder and uses InventoryService for each sale. Both seeders are optional.
+
+## MySQL lock tests
+
+InventoryConcurrencyTest uses two PHP processes, independent MySQL sessions and a socket barrier. One worker holds the outer transaction until the other session reaches the expected locking read. These tests require Sail with pcntl and an isolated MySQL database named testing. They retain committed fixtures under the race_ prefix and create fresh products per scenario. MySQL CREATE TABLE LIKE copies indexes but omits foreign keys. The regular feature suite covers the migrated schema.
 
 ## Security and failure controls
 

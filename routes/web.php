@@ -5,7 +5,9 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\EnsureActive;
@@ -23,6 +25,8 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware(['auth', EnsureActive::class, 'auth.session'])->group(function (): void {
+    Route::get('/stock-movements', StockMovementController::class)->name('stock-movements.index');
+    Route::resource('sales', SaleController::class)->only(['index', 'create', 'store', 'show']);
     Route::resource('purchases', PurchaseController::class)->only(['index', 'create', 'store', 'show']);
     Route::resource('categories', CategoryController::class)->withTrashed(['show']);
     Route::resource('products', ProductController::class)->withTrashed(['show']);
