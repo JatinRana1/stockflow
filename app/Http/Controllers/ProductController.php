@@ -17,24 +17,12 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         Gate::authorize('viewAny', Product::class);
-        $request->validate(['search' => 'nullable|string|max:160', 'status' => 'nullable|in:active,archived', 'category_id' => 'nullable|integer', 'stock_status' => 'nullable|in:low,out,available']);
+        $filters = $request->validate(['search' => 'nullable|string|max:160', 'status' => 'nullable|in:active,archived', 'category_id' => 'nullable|integer', 'stock_status' => 'nullable|in:low,out,available']);
         $query = Product::query();
         if ($request->input('status') === 'archived') {
             $query->onlyTrashed();
         }
-        if ($request->filled('search')) {
-            $query->whereAny(['name', 'sku'], 'like', '%'.$request->input('search').'%');
-        }
-        $query->with('category');
-        if ($request->filled('category_id')) {
-            $query->where('category_id', $request->integer('category_id'));
-        }
-        match ($request->input('stock_status')) {
-            'low' => $query->whereColumn('stock', '<=', 'reorder_point'),
-            'out' => $query->where('stock', 0),
-            'available' => $query->where('stock', '>', 0),
-            default => null,
-        };
+        $query->filtered($filters);
 
         return view('records.index', [
             'resource' => 'products',

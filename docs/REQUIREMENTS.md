@@ -14,7 +14,7 @@ A small business should be able to receive goods, sell available units and trace
 | History | Search documents by ID and filter movements by product, date and direction. Show actor, time, source, signed change and resulting balance. |
 | Dashboard | Show active product count, products at or below reorder point and today's sales. Admin also sees purchase spend. Link counts to filtered lists. |
 | Reports | Show current stock and separate purchase and sales summaries by day. Export the same filtered data as CSV. Sum each document once. |
-| REST | Use Laravel Sanctum for authenticated, paginated product and movement reads under /api/v1. Support product detail and movement filtering by product. |
+| REST | Use Laravel Sanctum for authenticated, paginated product, category, movement, sale and Admin purchase reads under /api/v1. Support product detail and movement filtering by product. |
 
 ## Permissions
 

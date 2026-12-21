@@ -1,58 +1,95 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# StockFlow
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+StockFlow is a single-warehouse inventory application for small businesses. It lets a team receive stock, sell to named or walk-in customers and trace a balance back to the people and documents that changed it. The shared ledger helps prevent duplicate receipts, overselling and disagreements between stock counts and transaction records.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Searchable master data with permanent SKUs and archival safeguards.
+- Purchase and sale forms with live INR totals, price checks and read-only receipts.
+- Product-level history, reorder alerts and a searchable read-only movement ledger.
+- Dashboard with 7, 30 and 90-day trends, category stock distribution and best sellers.
+- Five Admin reports with filtered, streamed CSV downloads.
+- A [read-only v1 API](docs/API.md) with personal access tokens and an [importable Postman collection](docs/StockFlow.postman_collection.json).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Technology and architecture
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Laravel 13, PHP 8.6, MySQL 8.4, Sail, Blade, Tailwind CSS 4, Alpine.js, Chart.js, Vite, Sanctum and PHPUnit. The project uses Node 24 and pinned Composer and npm lockfiles.
 
-## Learning Laravel
+Controllers coordinate form requests, policies, Eloquent and server-rendered views. [InventoryService](app/Services/InventoryService.php) handles all postings. [ReportService](app/Services/ReportService.php) supplies the same filtered queries to HTML reports and downloads.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Each category has many products. A user posts a transaction linked to a supplier for purchases or an optional customer for sales. Each priced movement links a product to one document and stores its SKU, name, price, signed quantity and before/after balance. See [database design](docs/DATABASE.md) and [architecture](docs/ARCHITECTURE.md).
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Posting and concurrency
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. Validate the form and normalize product IDs, quantities and prices.
+2. Lock the actor inside a MySQL transaction. An identical retry with the same user and UUID returns the previous receipt. Changed input under that key returns HTTP 409.
+3. Lock the selected party, then lock products in ascending ID order. Check availability, current selling prices and numeric limits.
+4. Calculate totals in integer paise and persist decimal amounts. Commit the header, balances and movements together. A rejected line rolls back the entire posting.
 
-## Agentic Development
+| Permission | Staff | Admin |
+| --- | --- | --- |
+| View products, quantities, movement history and sales | Yes | Yes |
+| Record sales and maintain customers | Yes | Yes |
+| Change catalog, archive customers or manage users | No | Yes |
+| Manage suppliers and purchases or see costs | No | Yes |
+| Access reports, exports and estimated retail value | No | Yes |
+| Issue personal read tokens within role limits | Yes | Yes |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Local installation
+
+Use Docker with Compose, Git and a shell supported by Sail. From a fresh checkout, create a local environment file once.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cp .env.example .env
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Set a unique nonempty local DB_PASSWORD before first startup. Use the example MySQL host and database settings. If Composer dependencies are missing, bootstrap them with Docker.
 
-## Contributing
+```bash
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/var/www/html" -w /var/www/html composer:2 install --no-scripts --ignore-platform-reqs --no-interaction
+vendor/bin/sail up -d
+vendor/bin/sail composer install --no-interaction
+vendor/bin/sail artisan key:generate --no-interaction
+vendor/bin/sail artisan migrate --no-interaction
+vendor/bin/sail npm ci
+vendor/bin/sail npm run build
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+For live asset changes, use `vendor/bin/sail npm run dev`. Open the application at the origin configured in APP_URL. Use `vendor/bin/sail stop` when finished.
 
-## Code of Conduct
+### Local demo
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+vendor/bin/sail artisan db:seed --no-interaction
+vendor/bin/sail artisan db:seed --class=SaleSeeder --no-interaction
+```
 
-## Security Vulnerabilities
+The first command creates fictional master data and prints random passwords for newly created local demo accounts. Keep them private. Existing accounts are preserved. Use password recovery if necessary. The local log mailer writes sensitive reset links to storage/logs/laravel.log.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+The optional second command posts purchases before sales through InventoryService. Stable sample keys prevent double posting. Use the 90-day range if the dated examples are outside the current week. Older examples remain visible in transaction history.
 
-## License
+## Verification
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Use the separate MySQL database named testing. Sail provisions it on initial MySQL volume setup. Confirm it is isolated from development before running the suite.
+
+```bash
+vendor/bin/sail exec -T -e DB_DATABASE=testing -e APP_ENV=testing laravel.test php artisan migrate --no-interaction
+vendor/bin/sail bin phpunit
+vendor/bin/sail bin phpunit tests/Feature/InventoryConcurrencyTest.php
+vendor/bin/sail bin pint --dirty --format agent
+vendor/bin/sail npm run build
+```
+
+The contention tests require pcntl and two MySQL connections. They use dedicated race_ tables in testing and retain committed fixtures. The [CI workflow](.github/workflows/ci.yml) provisions an isolated MySQL service, builds assets and checks tests and formatting.
+
+## Screenshots
+
+No screenshots are included yet. Capture the dashboard, sale form, movement history and reports from a running demo using fictional data. Exclude credentials, token pages and private account details.
+
+## Limitations and future work
+
+- One warehouse, whole units, INR and one application calendar. UTC is the default. Document dates can differ from actual posting times.
+- Inventory value estimates current retail value using stock × current selling price. It does not measure cost, realized revenue or accounting profit.
+- Posted records are immutable through the application. Direct SQL and bulk writes bypass model events.
+- Returns, corrections, physical count adjustments and historical costing are future work. Agree on correction procedures before live use.
+- Before deployment, provision a private Admin, configure HTTPS, secure cookies, production mail, backups and least-privilege database access. Disable debug output and protect secrets. Review [the checklist](docs/TASKS.md).

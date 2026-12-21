@@ -20,6 +20,9 @@ class UserController extends Controller
             $target = $accounts->get($user->id);
             $target->is_active = $request->boolean('is_active');
             $target->save();
+            if (! $target->is_active) {
+                $target->tokens()->delete();
+            }
         }, 3);
 
         return back()->with('status', 'Account access updated.');

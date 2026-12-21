@@ -25,6 +25,36 @@ class StockMovement extends Model
         ])->latest('id');
     }
 
+    #[Scope]
+    protected function filtered(Builder $query, array $filters): void
+    {
+        if (isset($filters['product_id'])) {
+            $query->where('product_id', $filters['product_id']);
+        }
+        if (isset($filters['search'])) {
+            $term = $filters['search'];
+            $query->where(function (Builder $search) use ($term): void {
+                $search->whereAny(['product_name', 'sku'], 'like', "%{$term}%");
+                if ($id = InventoryTransaction::referenceId($term)) {
+                    $search->orWhere('inventory_transaction_id', $id);
+                }
+            });
+        }
+        if (isset($filters['type']) || isset($filters['from']) || isset($filters['to'])) {
+            $query->whereHas('inventoryTransaction', function (Builder $documents) use ($filters): void {
+                if (isset($filters['type'])) {
+                    $documents->where('type', $filters['type']);
+                }
+                if (isset($filters['from'])) {
+                    $documents->where('document_date', '>=', $filters['from']);
+                }
+                if (isset($filters['to'])) {
+                    $documents->where('document_date', '<=', $filters['to']);
+                }
+            });
+        }
+    }
+
     protected static function booted(): void
     {
         static::updating(static fn (): bool => false);

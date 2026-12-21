@@ -34,7 +34,7 @@ class InventoryTransaction extends Model
         return preg_match('/^(?:INV-)?([0-9]+)$/iD', $reference, $matches) ? (int) $matches[1] : null;
     }
 
-    public static function documents(string $type, array $filters): LengthAwarePaginator
+    public static function documents(string $type, array $filters, int $perPage = 25): LengthAwarePaginator
     {
         $party = $type === 'sale' ? 'customer' : 'supplier';
         $query = self::with($party)->where('type', $type);
@@ -51,7 +51,7 @@ class InventoryTransaction extends Model
             $query->where('document_date', '<=', $filters['to']);
         }
 
-        return $query->orderByDesc('document_date')->orderByDesc('id')->paginate(25)->withQueryString();
+        return $query->orderByDesc('document_date')->orderByDesc('id')->paginate($perPage)->appends($filters);
     }
 
     public function customer(): BelongsTo

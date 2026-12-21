@@ -15,7 +15,17 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, \Laravel\Sanctum\HasApiTokens, Notifiable;
+
+    public function readAbilities(): array
+    {
+        $abilities = ['catalog:read', 'movements:read', 'sales:read'];
+        if ($this->isAdmin()) {
+            $abilities[] = 'purchases:read';
+        }
+
+        return $abilities;
+    }
 
     public function isAdmin(): bool
     {
