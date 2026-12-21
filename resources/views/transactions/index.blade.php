@@ -1,7 +1,9 @@
 <x-app :title="ucfirst($resource)">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <p class="text-slate-500">{{ $resource === 'sales' ? 'Review sales to customers and walk-ins.' : 'Review posted receipts and goods received from suppliers.' }}</p>
-        <a class="primary w-auto" href="{{ route($resource.'.create') }}">Create {{ Str::singular($resource) }}</a>
+        @unless(config('app.public_demo'))
+            <a class="primary w-auto" href="{{ route($resource.'.create') }}">Create {{ Str::singular($resource) }}</a>
+        @endunless
     </div>
     <section class="panel space-y-5">
         <form class="flex flex-wrap items-end gap-3" action="{{ route($resource.'.index') }}">

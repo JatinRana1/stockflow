@@ -37,9 +37,9 @@
             </div>
             {{ $users->links() }}
         </section>
-        <form method="post" action="{{ route('users.store') }}" class="panel space-y-4">
+        <form method="post" action="{{ route('users.store') }}" class="panel space-y-4" x-data="{busy:false}" @submit="if (busy) { $event.preventDefault() } else { busy = true }" @pageshow.window="busy = false">
             @csrf
-            <h2 class="text-lg font-semibold">Create account</h2>
+            <h2 class="text-base font-semibold">Create account</h2>
             <x-field name="name" label="Full name" />
             <x-field name="email" label="Email address" type="email" />
             <label class="block font-medium">Role
@@ -49,7 +49,7 @@
                 </select>
             </label>
             <x-new-password />
-            <button class="primary">Create account</button>
+            <button class="primary" :disabled="busy" x-text="busy ? 'Creating…' : 'Create account'">Create account</button>
         </form>
     </div>
 </x-app>

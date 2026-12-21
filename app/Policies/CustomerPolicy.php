@@ -19,7 +19,7 @@ class CustomerPolicy
 
     public function create(User $user): bool
     {
-        return $user->is_active;
+        return $user->is_active && ! config('app.public_demo');
     }
 
     public function update(User $user, Customer $customer): bool

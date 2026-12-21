@@ -19,6 +19,7 @@
                     'Operations' => ['Purchases'=>'shopping-cart','Sales'=>'receipt','Stock Movements'=>'arrow-left-right','Reports'=>'chart-column'],
                     'Workspace' => ['Tokens'=>'settings'],
                 ] as $group => $items)
+                    @continue(config('app.public_demo') && $group === "Workspace")
                     <h2 class="px-3 pt-6 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">{{ $group }}</h2>
                     @if($group === 'Workspace')
                         @can('create', App\Models\User::class)
@@ -58,8 +59,8 @@
                     <span class="mx-2 hidden sm:inline">/</span>
                     <span aria-current="page" class="font-medium text-slate-900">{{ $title }}</span>
                 </nav>
-                <div class="relative ml-auto" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
-                    <button @click="open = !open" :aria-expanded="open" aria-label="Account menu" class="flex items-center gap-3">
+                <div class="relative ml-auto" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false; $refs.account.focus()">
+                    <button x-ref="account" @click="open = !open" :aria-expanded="open" aria-label="Account menu" class="flex items-center gap-3">
                         <span class="grid size-9 place-items-center rounded-full bg-indigo-100 font-semibold text-brand">{{ Str::upper(Str::substr(auth()->user()->name,0,1)) }}</span>
                         <span class="hidden max-w-48 truncate text-left font-medium sm:block">{{ auth()->user()->name }}
                             <span class="block text-xs text-slate-500">{{ ucfirst(auth()->user()->role) }}</span>
@@ -74,6 +75,9 @@
                 </div>
             </header>
             <main class="mx-auto max-w-screen-2xl space-y-6 p-4 sm:p-8">
+                @if(config('app.public_demo'))
+                    <p class="rounded-lg bg-indigo-50 p-3 text-indigo-900">Read-only demo · All records are fictional.</p>
+                @endif
                 <x-flash />
                 <h1 class="text-2xl font-semibold tracking-tight">{{ $title }}</h1>
                 {{ $slot }}

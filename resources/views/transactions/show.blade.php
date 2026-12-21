@@ -6,7 +6,9 @@
 <x-app :title="$document->reference()">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <a href="{{ route($resource.'.index') }}" class="font-medium text-brand">Back to {{ $resource }}</a>
-        <a href="{{ route($resource.'.create') }}" class="primary w-auto">New {{ $document->type }}</a>
+        @unless(config('app.public_demo'))
+            <a href="{{ route($resource.'.create') }}" class="primary w-auto">New {{ $document->type }}</a>
+        @endunless
     </div>
     <section class="panel space-y-6">
         <div class="flex items-center justify-between">

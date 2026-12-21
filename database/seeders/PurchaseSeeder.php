@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\InventoryTransaction;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\User;
@@ -25,6 +26,10 @@ class PurchaseSeeder extends Seeder
             ['Lotus Cartons', 'PAC', 'Packing materials', '23.50', '42.75'],
         ];
         foreach ($receipts as $index => [$supplier,$prefix,$note,$first,$second]) {
+            $key = '65ead85b-957e-4e3a-9a36-76b9fc20c81'.$index;
+            if (InventoryTransaction::where('user_id', $actor->id)->where('request_key', $key)->exists()) {
+                continue;
+            }
             $lines = [];
             foreach ([$first, $second] as $offset => $cost) {
                 $lines[] = StockMovementFactory::new()->raw([
@@ -34,9 +39,9 @@ class PurchaseSeeder extends Seeder
                 ]);
             }
             $inventory->purchase($actor, InventoryTransactionFactory::new()->raw([
-                'request_key' => '65ead85b-957e-4e3a-9a36-76b9fc20c81'.$index,
+                'request_key' => $key,
                 'supplier_id' => Supplier::whereName($supplier)->firstOrFail()->id,
-                'document_date' => '2026-12-'.(15 + $index),
+                'document_date' => today()->subDays(5 - $index)->toDateString(),
                 'notes' => $note.' · Demo receipt',
                 'lines' => $lines,
             ]));

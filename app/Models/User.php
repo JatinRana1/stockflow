@@ -27,6 +27,11 @@ class User extends Authenticatable
         return $abilities;
     }
 
+    public function isDemoStaff(): bool
+    {
+        return $this->is_active && $this->role === 'staff' && $this->email === 'staff@example.test';
+    }
+
     public function isAdmin(): bool
     {
         return $this->is_active && $this->role === 'admin';
