@@ -63,3 +63,11 @@ For a fresh Sail test database, run `vendor/bin/sail exec -T -e DB_DATABASE=test
 - [ ] Confirm the first hosted GitHub Actions run.
 - [ ] Check chart rendering, responsive layout, loading and error states, keyboard navigation and actual downloads in a browser. Capture real screenshots.
 - [ ] Configure production secrets, HTTPS, mail, database privileges, backups, monitoring and a private Admin before any deployment.
+
+## Day 6 — Release preparation
+
+- [x] Review the combined Day 5 code and CI configuration, remove the unused welcome view and improve form feedback and keyboard focus.
+- [x] Restrict the optional public demo and verify replay of dated sample postings on isolated MySQL.
+- [x] Prepare the [runbook and browser checks](DEPLOYMENT.md), [diagrams](DIAGRAMS.md) and [case study](CASE_STUDY.md).
+- [ ] Integrate Day 5 commit 884cd86 into the release history before publishing. The initial release branch was based on Day 4.
+- [ ] Complete the hosted CI, browser and production checks above. Rehearse backup recovery and rollback on private staging.

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,7 +20,7 @@ class SessionController extends Controller
             throw ValidationException::withMessages(['email' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($key)])]);
         }
 
-        if (! Auth::attempt($credentials + ['is_active' => true])) {
+        if (! Auth::attemptWhen($credentials + ['is_active' => true], fn (User $user): bool => ! config('app.public_demo') || $user->isDemoStaff())) {
             RateLimiter::hit($key, 60);
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }

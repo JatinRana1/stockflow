@@ -37,7 +37,7 @@ class SaleSeeder extends Seeder
             }
             $inventory->sale($actor, [
                 'request_key' => $key,
-                'document_date' => '2026-12-'.(18 + $index),
+                'document_date' => today()->subDays(2 - $index)->toDateString(),
                 'customer_id' => $customer ? Customer::whereName($customer)->firstOrFail()->id : null,
                 'notes' => 'Demo counter sale',
                 'lines' => $lines,

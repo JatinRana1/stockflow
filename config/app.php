@@ -40,6 +40,7 @@ return [
     */
 
     'debug' => (bool) env('APP_DEBUG', false),
+    'public_demo' => (bool) env('STOCKFLOW_PUBLIC_DEMO', false),
 
     /*
     |--------------------------------------------------------------------------

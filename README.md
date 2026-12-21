@@ -1,5 +1,7 @@
 # StockFlow
 
+[Architecture diagrams](docs/DIAGRAMS.md) · [Engineering case study](docs/CASE_STUDY.md) · [Release runbook](docs/DEPLOYMENT.md)
+
 StockFlow is a single-warehouse inventory application for small businesses. It lets a team receive stock, sell to named or walk-in customers and trace a balance back to the people and documents that changed it. The shared ledger helps prevent duplicate receipts, overselling and disagreements between stock counts and transaction records.
 
 ## Features
@@ -66,7 +68,7 @@ vendor/bin/sail artisan db:seed --class=SaleSeeder --no-interaction
 
 The first command creates fictional master data and prints random passwords for newly created local demo accounts. Keep them private. Existing accounts are preserved. Use password recovery if necessary. The local log mailer writes sensitive reset links to storage/logs/laravel.log.
 
-The optional second command posts purchases before sales through InventoryService. Stable sample keys prevent double posting. Use the 90-day range if the dated examples are outside the current week. Older examples remain visible in transaction history.
+The optional second command posts purchases before sales through InventoryService. New samples span the last six days. Stable keys preserve earlier receipts on replay. For a public preview, follow the [restricted demo procedure](docs/DEPLOYMENT.md#isolated-portfolio-demo). Ordinary Staff access permits writes.
 
 ## Verification
 
