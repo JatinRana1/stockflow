@@ -1,0 +1,106 @@
+{
+  "info": {
+    "name": "StockFlow v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": "42"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET products",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/products",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET products/{{productId}}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET categories",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/categories",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET stock-movements",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/stock-movements",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET sales",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/sales",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET purchases",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/purchases",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      }
+    }
+  ]
+}
