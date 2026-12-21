@@ -9,7 +9,7 @@ A small business should be able to receive goods, sell available units and trace
 | Access | Provision accounts privately. Active users can sign in, sign out and reset passwords. Disabled users lose access on their next request. No public registration. |
 | Catalog | Create, search, edit and archive categories and products. Each product has one category, a unique permanent SKU, selling price and reorder point. Start at zero stock. |
 | Contacts | Maintain searchable supplier and customer records. Preserve archived records for historical documents and exclude them from new postings. |
-| Receiving | Select one supplier, enter products, positive whole quantities and unit costs, then confirm the computed total. Show a numbered receipt and new balances. |
+| Receiving | Select one supplier, enter products, positive whole quantities and non-negative unit costs, then confirm the computed total. Show a numbered receipt and new balances. |
 | Sales | Select a customer or walk-in, enter quantities and review current prices. Reject the entire sale if any line is unavailable or its price changed since review. |
 | History | Search documents by ID and filter movements by product, date and direction. Show actor, time, source, signed change and resulting balance. |
 | Dashboard | Show active product count, products at or below reorder point and today's sales. Admin also sees purchase spend. Link counts to filtered lists. |

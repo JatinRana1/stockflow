@@ -31,12 +31,18 @@ Keep a single Laravel application and MySQL database. A synchronous posting give
 
 ## Posting contract
 
-1. Authorize the operation. Accept a per-form UUID, party and 1–100 distinct product IDs with integer quantities of 1–1,000,000 each. Accept positive purchase costs with at most two decimal places from Admin. Use displayed sale prices only to detect stale quotes. Reject client totals, actors and balances.
-2. Hash the operation, party and normalized lines sorted by product ID, including costs or quoted prices. Look up the actor and key before checking mutable data. Replay an identical authorized submission by returning its receipt. Reject a different payload under the same key as a conflict.
-3. Within a database transaction, lock the selected party if present, then lock products individually in ascending primary key order with lockForUpdate. Repeat the key lookup using a current read after waiting. Recheck existence, archive state, prices and balances under lock.
-4. Use current product prices for sales. Parse exact decimal strings into integer cents. Check each multiplication and cumulative sum against DECIMAL(16,2) capacity before computing. Reject stale quotes, insufficient stock or overflow on any line. Show refreshed prices or affected SKUs for review.
-5. Insert the header, update each locked balance and append its priced movement as defined in [the schema](DATABASE.md). Commit together. On any failure roll back everything. On a request-key unique collision, read the winner after rollback and apply the replay rules. Retry deadlocks at most twice. After exhaustion report a retryable error and retain the key.
-6. Render the receipt after commit. Keep external side effects outside retries. Generate a fresh key for the next intentional posting.
+1. Authorize the operation. Accept a per-form UUID, party and 1–100 distinct product IDs with integer quantities of 1–1,000,000 each. Accept non-negative purchase costs with at most two decimal places from Admin. Use displayed sale prices only to detect stale quotes. Reject client totals, actors and balances.
+2. Normalize IDs, whole quantities and two-decimal INR costs, then sort by product ID. Hash the operation, supplier, document date, notes and normalized lines. The server derives the reference from the committed header ID.
+3. Within one MySQL transaction, lock the actor and recheck active Admin access. This serializes submissions per actor, including first use of a key. Look up the actor and UUID before checking mutable supplier or product data. An identical retry returns the existing receipt. A changed payload returns HTTP 409. The unique database constraint provides a second safeguard.
+4. Lock the active supplier, then each active product in ascending ID order with lockForUpdate. Parse cost strings into integer paise and check multiplication against the remaining DECIMAL(16,2) capacity before adding each amount. Validate stock headroom under lock.
+5. Persist the header and apply each stock increment with its priced movement, product snapshot and before/after balances. Roll back all writes on failure. Retry concurrency failures at most twice. After exhaustion retain the key and ask the user to retry.
+6. Render the receipt after commit. Keep external side effects outside retries. Generate a fresh key for each new intentional posting.
+
+Purchase dates are calendar dates through the current application day. The separate UTC posting timestamp records when stock actually changed. Cost inputs are decimal strings. The Alpine preview uses integer paise and the server validates and recalculates independently.
+
+## Local purchase fixtures
+
+After the Day 1 and Day 2 demo data exists, run `vendor/bin/sail artisan db:seed --class=PurchaseSeeder --no-interaction` to post three sample receipts through InventoryService. The seeder is local-only and uses stable UUIDs. Use the two input factories with `raw()` to build request arrays. Avoid direct model factory inserts for stock history.
 
 ## Security and failure controls
 

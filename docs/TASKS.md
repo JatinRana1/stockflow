@@ -28,11 +28,15 @@ For a fresh Sail test database, run `vendor/bin/sail exec -T -e DB_DATABASE=test
 - [x] Verify local seed data with 8 categories, 50 distinct product SKUs, zero stock, 10 suppliers and 20 customers.
 - [x] Verify 40 application routes, 31 passing PHPUnit tests (283 assertions), Pint, Vite production build and application logs.
 
-## Day 3 — Receiving
+## Day 3 — Receiving complete
 
-- [ ] Add document and movement tables. Build the inventory service, purchase form, confirmation and receipt.
-- [ ] Test totals in cents, invalid parties, duplicate lines, overflow, rollback and idempotent retries.
-- [ ] Receive a multi-product purchase and reconcile every balance to its movements.
+- [x] Add document and movement tables. Build the inventory service, purchase form, confirmation and receipt.
+- [x] Test totals in paise, invalid parties, duplicate lines, overflow, rollback and idempotent retries.
+- [x] Receive a multi-product purchase and reconcile every balance to its movements.
+- [x] Verify Admin-only purchase access, immutable receipt routes, supplier and date filters, reference search, pagination and cost confidentiality.
+- [x] Verify MySQL contention timeout and idempotent retry using separate connections. A simultaneous successful-commit race remains a Day 4 test.
+- [x] Run the local purchase seeder twice. Reconcile 3 receipts, 6 movements and 108 units with no mismatches.
+- [x] Pass 45 PHPUnit tests with 414 assertions, run Pint, build production assets and inspect logs.
 
 ## Day 4 — Sales and history
 
