@@ -1,0 +1,77 @@
+erDiagram
+    categories ||..o{ products : groups
+    users ||..o{ inventory_transactions : posts
+    suppliers |o..o{ inventory_transactions : supplies
+    customers |o..o{ inventory_transactions : buys
+    products ||..o{ stock_movements : changes
+    inventory_transactions ||..o{ stock_movements : contains
+    categories {
+        bigint id PK
+        varchar name UK
+    }
+    products {
+        bigint id PK
+        bigint category_id FK
+        varchar sku UK
+        decimal sale_price
+        int stock
+        int reorder_point
+    }
+    suppliers {
+        bigint id PK
+    }
+    customers {
+        bigint id PK
+    }
+    users {
+        bigint id PK
+        varchar email UK
+        varchar role
+        boolean is_active
+    }
+    inventory_transactions {
+        bigint id PK
+        bigint user_id FK
+        bigint supplier_id FK "nullable"
+        bigint customer_id FK "nullable"
+        uuid request_key "unique per user"
+        decimal total
+        date document_date
+        datetime posted_at
+    }
+    stock_movements {
+        bigint id PK
+        bigint inventory_transaction_id FK "unique with product_id"
+        bigint product_id FK
+        int quantity_delta
+        decimal unit_price
+        int balance_before
+        int balance_after
+    }
+    sessions {
+        string id PK
+        bigint user_id "index only"
+    }
+    personal_access_tokens {
+        bigint id PK
+        string tokenable_type
+        bigint tokenable_id
+    }
+    password_reset_tokens {
+        string email PK
+    }
+    cache {
+        string key PK
+    }
+    cache_locks {
+        string key PK
+    }
+    jobs {
+        bigint id PK
+    }
+    job_batches {
+        string id PK
+    }
+    failed_jobs {
+        bigint id PK
+    }

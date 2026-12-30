@@ -69,5 +69,5 @@ For a fresh Sail test database, run `vendor/bin/sail exec -T -e DB_DATABASE=test
 - [x] Review the combined Day 5 code and CI configuration, remove the unused welcome view and improve form feedback and keyboard focus.
 - [x] Restrict the optional public demo and verify replay of dated sample postings on isolated MySQL.
 - [x] Prepare the [runbook and browser checks](DEPLOYMENT.md), [diagrams](DIAGRAMS.md) and [case study](CASE_STUDY.md).
-- [ ] Integrate Day 5 commit 884cd86 into the release history before publishing. The initial release branch was based on Day 4.
+- [x] Confirm Day 5 commit `884cd86` is an ancestor of `5f34473` on main.
 - [ ] Complete the hosted CI, browser and production checks above. Rehearse backup recovery and rollback on private staging.

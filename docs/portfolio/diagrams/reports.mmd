@@ -1,0 +1,13 @@
+flowchart TD
+    A[Admin report request] --> B[Validate filters for selected report]
+    B --> C{Report family}
+    C -->|Inventory| D[Active products and current categories]
+    C -->|Movement| E[Movement snapshots joined to header and user]
+    C -->|Sales or purchases| F[Filter movement rows and group by document]
+    D --> Q[Filtered query]
+    E --> Q
+    F --> Q
+    Q -->|HTML| G[Summary and paginated rows]
+    F -->|HTML| H[Daily totals from grouped documents]
+    Q -->|CSV request| I[Read batches of 500]
+    I --> J[Prefix risky string cells and stream CSV]

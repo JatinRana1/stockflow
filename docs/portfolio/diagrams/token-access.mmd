@@ -1,0 +1,14 @@
+flowchart TD
+    W[Active web session] --> V[Validate password and requested abilities]
+    V --> L[Lock user and recheck access]
+    L --> T[Issue 30-day token]
+    T --> B[Bearer GET request]
+    B --> S{Sanctum authenticates?}
+    S -->|No| U[401]
+    S -->|Yes| R{Within throttle?}
+    R -->|No| X[429]
+    R -->|Yes| A{Active and role and token and policy allow?}
+    A -->|No| D[403]
+    A -->|Yes| F{Valid filters?}
+    F -->|No| E[422]
+    F -->|Yes| J[Read models and return JSON resource]

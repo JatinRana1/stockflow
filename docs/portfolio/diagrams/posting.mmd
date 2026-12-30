@@ -1,0 +1,25 @@
+flowchart TD
+    A[Purchase or sale form] --> B[Authorize and validate]
+    B --> C[Normalize prices and sort lines then hash]
+    C --> D[Begin transaction and lock actor]
+    D --> E{Still authorized?}
+    E -->|No| Deny[403]
+    E -->|Yes| F{Actor and key exist?}
+    F -->|Same payload| Old[Return original receipt]
+    F -->|Different payload| Conflict[409]
+    F -->|New| G[Lock selected party and products by ID]
+    G --> H{Valid party and products?}
+    H -->|No| X[Roll back and return validation errors]
+    H -->|Yes| I{Operation}
+    I -->|Purchase| P[Use submitted unit cost]
+    I -->|Sale| S[Compare quote with locked price]
+    S -->|Mismatch| X
+    S -->|Match| T[Accumulate integer paise]
+    P --> T
+    T -->|Overflow| X
+    T --> U[Insert header]
+    U --> V{Next signed change in bounds?}
+    V -->|No| X
+    V -->|Yes| W[Save stock and priced movement]
+    W -->|More lines| V
+    W -->|Complete| Z[Commit and redirect to receipt]

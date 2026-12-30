@@ -1,8 +1,8 @@
 # StockFlow
 
-[Architecture diagrams](docs/DIAGRAMS.md) · [Engineering case study](docs/CASE_STUDY.md) · [Release runbook](docs/DEPLOYMENT.md)
-
 StockFlow is a single-warehouse inventory application for small businesses. It lets a team receive stock, sell to named or walk-in customers and trace a balance back to the people and documents that changed it. The shared ledger helps prevent duplicate receipts, overselling and disagreements between stock counts and transaction records.
+
+[Read the published case study](https://developer-portfolio-delta-ruby.vercel.app/projects/stockflow) · [Architecture diagrams](docs/DIAGRAMS.md) · [Verification results](docs/portfolio/RUNTIME_VERIFICATION.md)
 
 ## Features
 
@@ -72,6 +72,8 @@ The optional second command posts purchases before sales through InventoryServic
 
 ## Verification
 
+The [25 December 2026 Sail run](docs/portfolio/RUNTIME_VERIFICATION.md) at `5f34473` passed **74 tests with 815 assertions and no skips**, including three MySQL concurrency scenarios.
+
 Use the separate MySQL database named testing. Sail provisions it on initial MySQL volume setup. Confirm it is isolated from development before running the suite.
 
 ```bash
@@ -84,9 +86,15 @@ vendor/bin/sail npm run build
 
 The contention tests require pcntl and two MySQL connections. They use dedicated race_ tables in testing and retain committed fixtures. The [CI workflow](.github/workflows/ci.yml) provisions an isolated MySQL service, builds assets and checks tests and formatting.
 
-## Screenshots
+## Technical documentation
 
-No screenshots are included yet. Capture the dashboard, sale form, movement history and reports from a running demo using fictional data. Exclude credentials, token pages and private account details.
+| Start here | Explore further |
+| --- | --- |
+| [Engineering case study](docs/CASE_STUDY.md) | [Design trade-offs](docs/portfolio/TECHNICAL_DECISIONS.md) and [annotated code](docs/portfolio/CODE_EXAMPLES.md) |
+| [Architecture](docs/ARCHITECTURE.md) | [Request paths](docs/portfolio/SYSTEM_ARCHITECTURE.md) and [dependency versions](docs/portfolio/TECH_STACK.md) |
+| [Database design](docs/DATABASE.md) | [Migration details](docs/portfolio/DATABASE_DESIGN.md) and [schema diagram source](docs/portfolio/diagrams/schema.mmd) |
+| [Posting and reporting rules](docs/portfolio/BUSINESS_LOGIC.md) | [Last-unit race](docs/DIAGRAMS.md#5-two-different-actors-selling-the-final-unit) and [report flow source](docs/portfolio/diagrams/reports.mmd) |
+| [Security and tests](docs/portfolio/SECURITY_AND_TESTING.md) | [API authentication and requests](docs/API.md) and [release runbook](docs/DEPLOYMENT.md) |
 
 ## Limitations and future work
 

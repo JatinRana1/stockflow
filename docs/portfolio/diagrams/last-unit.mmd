@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant A as Seller A
+    participant DB as MySQL
+    participant B as Seller B
+    A->>DB: Lock product with one unit
+    B->>DB: Request same product lock
+    Note over DB,B: Second locking read waits
+    A->>DB: Save receipt, stock zero and delta minus one
+    A->>DB: Commit
+    DB-->>B: Locked balance is zero
+    B->>DB: Insert provisional header
+    B->>DB: Roll back on insufficient stock
+    Note over A,B: One committed sale in this ordering

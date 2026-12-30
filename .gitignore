@@ -25,3 +25,20 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Temporary verification artifacts
+/docs/portfolio/tmp/
+/docs/portfolio/logs/
+/docs/portfolio/browser-captures/
+
+# Published separately. Keep the editable Mermaid sources in diagrams/.
+/docs/portfolio/assets/screenshots/
+/docs/portfolio/assets/diagrams/*.svg
+
+# Local portfolio planning, capture records and editorial cross-references
+/docs/portfolio/ASSET_MANIFEST.md
+/docs/portfolio/SCREENSHOT_CHECKLIST.md
+/docs/portfolio/SCREEN_INVENTORY.md
+/docs/portfolio/SOURCE_REFERENCES.md
+/docs/portfolio/IMPLEMENTATION_STATUS.md
+/docs/portfolio/PROJECT_OVERVIEW.md

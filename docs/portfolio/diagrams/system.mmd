@@ -1,0 +1,25 @@
+flowchart LR
+    Browser --> Web[Web routes and session middleware]
+    Web --> UI[Blade views]
+    Web --> C[Web controllers]
+    C --> UI
+    UI --> Browser
+    Vite[Built CSS and JavaScript] --> Browser
+    C --> I[InventoryService]
+    C --> R[ReportService]
+    C --> M[Eloquent]
+    I --> M
+    R --> Q[Query builder]
+    R --> C
+    C --> CSV[Streamed CSV]
+    Client[API client] --> A[Sanctum and throttling]
+    A --> F[InventoryRequest]
+    F --> V[V1 InventoryController]
+    V --> M
+    V --> J[JSON resources]
+    J --> Client
+    M --> DB[(MySQL)]
+    Q --> DB
+    C -.-> P[Policies]
+    F -.-> P
+    I -.-> P
